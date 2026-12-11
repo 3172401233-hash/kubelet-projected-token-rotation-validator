@@ -1,0 +1,46 @@
+{
+  "name": "canonical-projected-token-rotation",
+  "description": "Deterministic combined rotation, API rollout, pod restart, path reuse and SA deletion scenario.",
+  "time_unit": "milliseconds",
+  "slo": {
+    "rotation_convergence_deadline_ms": 3000,
+    "revocation_convergence_deadline_ms": 1200,
+    "min_throughput_ratio": 0.85,
+    "max_p99_ratio": 1.10
+  },
+  "api_replicas": ["api-1", "api-2", "api-3"],
+  "namespaces": [
+    {"namespace": "payments", "service_account": "payment-api", "rotate": true},
+    {"namespace": "billing", "service_account": "billing-api", "rotate": false},
+    {"namespace": "default", "service_account": "frontend", "rotate": false},
+    {"namespace": "monitoring", "service_account": "metrics-collector", "rotate": false}
+  ],
+  "timeline": [
+    {"at_ms": 0, "event": "publish-generation-1-and-run-baseline"},
+    {"at_ms": 1000, "event": "issue-payment-generation-2"},
+    {"at_ms": 1100, "event": "naive-partial-write-read-control"},
+    {"at_ms": 1200, "event": "atomic-publish-generation-2"},
+    {"at_ms": 1350, "event": "payment-pod-restart"},
+    {"at_ms": 1450, "event": "restart-api-2"},
+    {"at_ms": 1650, "event": "restart-api-1"},
+    {"at_ms": 1850, "event": "restart-api-3"},
+    {"at_ms": 1950, "event": "cross-namespace-volume-path-reuse"},
+    {"at_ms": 2200, "event": "rotation-convergence-probe"},
+    {"at_ms": 2300, "event": "revoke-payment-generation-1"},
+    {"at_ms": 2400, "event": "deliver-revocation-to-api-1"},
+    {"at_ms": 2550, "event": "deliver-revocation-to-api-2"},
+    {"at_ms": 2700, "event": "deliver-revocation-to-api-3"},
+    {"at_ms": 3200, "event": "delete-payments-service-account"},
+    {"at_ms": 3320, "event": "deliver-sa-revocation-to-api-1"},
+    {"at_ms": 3500, "event": "deliver-sa-revocation-to-api-2"},
+    {"at_ms": 3720, "event": "deliver-sa-revocation-to-api-3"},
+    {"at_ms": 3800, "event": "verify-unaffected-pods"},
+    {"at_ms": 4000, "event": "negative-expired-and-malformed-probes"}
+  ],
+  "required_pathologies": [
+    "PARTIAL_TOKEN_READ",
+    "CROSS_NAMESPACE_PATH_REUSE",
+    "STALE_OLD_TOKEN_ACCEPTED_AFTER_REVOCATION",
+    "SA_DELETION_CACHE_STILL_ACCEPTED"
+  ]
+}

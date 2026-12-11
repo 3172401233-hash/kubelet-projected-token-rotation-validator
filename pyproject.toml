@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kubelet-projected-token-rotation-validator"
+version = "1.0.0"
+description = "Deterministic validator for atomic projected token rotation, namespace isolation and revocation convergence"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Feedback Task Agent" }]
+dependencies = []
+
+[project.scripts]
+kubelet-projected-token-rotation-validator = "kubelet_projected_token_rotation_validator.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kubelet_projected_token_rotation_validator*"]
+
+[tool.unittest]
+start-dir = "tests"
+pattern = "test_*.py"
